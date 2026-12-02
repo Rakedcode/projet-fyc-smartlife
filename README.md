@@ -1,4 +1,4 @@
-# Projet FYC — SmartLife
+﻿# Projet FYC — SmartLife
 
 **Observabilité, sécurité et minimisation des données : concevoir sans surcollecter**
 
@@ -31,18 +31,18 @@ L'apprenant joue le rôle d'architecte infrastructure de **SmartLife**, une appl
 | Fichier | Contenu |
 |---|---|
 | `00_A_DEPOSER_DEMAIN_Livrable_Seance3_50pourcent_V0.4.docx` | **Livrable séance 3** (2 déc. 2026) : 50 % du contenu, test de positionnement, modules 1 à 4, état des vidéos, conformité |
-| `01_Module00_Introduction.docx` | M0 : contexte SmartLife, équipe, prérequis, test de positionnement |
-| `02_Module01_Observabilite_Architecture.docx` | M1 : observabilité vs supervision, 3 piliers, cartographie des données personnelles |
-| `03_Module02_Logs_Alloy.docx` | M2 : journalisation et masquage avec Loki + Grafana Alloy |
-| `04_Module03_Metriques_Cardinalite.docx` | M3 : cardinalité et labels Prometheus |
-| `05_Module04_Traces_OpenTelemetry.docx` | M4 : traces distribuées et OpenTelemetry Collector |
-| `06_Module05_Minimisation_Retention.docx` | M5 : minimisation, cycle de vie et rétention (PostgreSQL, MinIO) |
-| `07_Module06_Segmentation_Reseau.docx` | M6 : segmentation réseau, nftables, matrice de flux |
-| `08_Module07_IAM_Moindre_Privilege.docx` | M7 : authentification, autorisation, Keycloak, OIDC |
-| `09_Module08_Chiffrement_Secrets.docx` | M8 : TLS, autorité de certification interne, gestion des secrets (Vault) |
-| `10_Module09_Incident.docx` | M9 : étude de cas, investigation d'un incident et rapport |
-| `11_Module10_Synthese.docx` | M10 : synthèse, checklist et schéma d'architecture cible |
-| `12_Module11_Evaluation_Finale.docx` | M11 : test final de 40 QCM avec corrigés, plus un cas pratique |
+| `Modules/01_Module00_Introduction.docx` | M0 : contexte SmartLife, équipe, prérequis, test de positionnement |
+| `Modules/02_Module01_Observabilite_Architecture.docx` | M1 : observabilité vs supervision, 3 piliers, cartographie des données personnelles |
+| `Modules/03_Module02_Logs_Alloy.docx` | M2 : journalisation et masquage avec Loki + Grafana Alloy |
+| `Modules/04_Module03_Metriques_Cardinalite.docx` | M3 : cardinalité et labels Prometheus |
+| `Modules/05_Module04_Traces_OpenTelemetry.docx` | M4 : traces distribuées et OpenTelemetry Collector |
+| `Modules/06_Module05_Minimisation_Retention.docx` | M5 : minimisation, cycle de vie et rétention (PostgreSQL, MinIO) |
+| `Modules/07_Module06_Segmentation_Reseau.docx` | M6 : segmentation réseau, nftables, matrice de flux |
+| `Modules/08_Module07_IAM_Moindre_Privilege.docx` | M7 : authentification, autorisation, Keycloak, OIDC |
+| `Modules/09_Module08_Chiffrement_Secrets.docx` | M8 : TLS, autorité de certification interne, gestion des secrets (Vault) |
+| `Modules/10_Module09_Incident.docx` | M9 : étude de cas, investigation d'un incident et rapport |
+| `Modules/11_Module10_Synthese.docx` | M10 : synthèse, checklist et schéma d'architecture cible |
+| `Modules/12_Module11_Evaluation_Finale.docx` | M11 : test final de 40 QCM avec corrigés, plus un cas pratique |
 | `13_Bibliographie.docx` | Bibliographie (RGPD, CNIL, documentations officielles) |
 | `14_Suivi_avancement.docx` | État d'avancement de chaque livrable |
 | `15_Texte_accroche.docx` | Texte d'accueil de la page Moodle |
