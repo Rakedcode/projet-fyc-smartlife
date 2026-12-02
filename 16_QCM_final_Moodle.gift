@@ -1,0 +1,331 @@
+// QCM final SmartLife — 40 questions — import Moodle (format GIFT)
+// Les bonnes réponses sont réparties de façon équilibrée entre les positions.
+
+// Module 1 — Observabilité et architecture
+::Q1:: Quelle différence principale existe-t-il entre un log et une métrique ? {
+~Le log est toujours numérique, la métrique toujours textuelle
+~Il n'y en a aucune
+=Le log est un événement détaillé et horodaté, la métrique une valeur numérique agrégée dans le temps
+~La métrique décrit le parcours d'une requête, le log non
+####Les logs gardent le détail de chaque événement ; les métriques résument.
+}
+
+::Q2:: Quelle formulation distingue correctement observabilité et supervision ? {
+=La supervision surveille des indicateurs connus et alerte ; l'observabilité permet de comprendre l'état interne à partir des sorties
+~Aucune différence
+~L'observabilité ne concerne que les logs
+~La supervision ne concerne que le réseau
+####L'observabilité permet d'investiguer des questions non prévues à l'avance.
+}
+
+::Q3:: Pourquoi multiplier les sources de télémétrie augmente-t-il le risque pour les données personnelles ? {
+~Parce que cela ralentit l'application
+~Parce que Grafana est payant
+~Parce que les métriques sont illisibles
+=Parce que chaque point de collecte est un endroit où une donnée personnelle peut apparaître sans contrôle
+####C'est la notion de surface d'exposition.
+}
+
+::Q4:: Dans SmartLife, une adresse IP de connexion est \: {
+~Une donnée anonyme
+=Une donnée indirectement identifiante
+~Une donnée de santé
+~Une donnée sans risque
+####Seule ou combinée à d'autres informations, elle peut permettre d'identifier une personne.
+}
+
+::Q5:: Parmi ces données, laquelle est une donnée de santé ? {
+~Le nom du service qui a émis un log
+=La fréquence cardiaque moyenne d'un utilisateur
+~Le code de statut HTTP
+~La version de l'API
+####Une mesure physiologique rattachée à une personne est une donnée de santé, donnée sensible.
+}
+
+// Module 2 — Journalisation et masquage
+::Q6:: Remplacer un identifiant par un hash salé stable, permettant de corréler les événements d'un même utilisateur sans le nommer, est \: {
+~Du masquage
+~De l'agrégation
+~Du filtrage à la source
+=De la pseudonymisation
+####L'identifiant reste stable donc corrélable \: c'est de la pseudonymisation.
+}
+
+::Q7:: Quelle est la limite principale d'une expression régulière de masquage ? {
+=Elle ne détecte que les formats qu'on a prévus
+~Elle chiffre les logs
+~Elle supprime tous les logs
+~Elle empêche l'écriture dans Loki
+####Un nom, une donnée de santé en texte libre ou un email atypique passent entre les mailles.
+}
+
+::Q8:: Quelle est l'approche idéale à terme pour les données sensibles dans les logs ? {
+~Les masquer à la collecte uniquement
+~Les conserver cinq ans
+=Ne jamais les émettre depuis le code applicatif
+~Les chiffrer sans les masquer
+####Une donnée jamais émise ne peut ni fuiter ni être oubliée.
+}
+
+::Q9:: Pourquoi un jeton Bearer dans un log est-il dangereux ? {
+~Il ralentit Loki
+~Il est trop long
+=Il peut être réutilisé pour usurper la session tant qu'il est valide
+~Il n'est pas lisible
+####Qui lit le jeton peut s'en servir comme l'utilisateur légitime.
+}
+
+::Q10:: Quel est le statut de Promtail en 2026 ? {
+=Déprécié et en fin de vie depuis le 2 mars 2026, remplacé par Grafana Alloy
+~Recommandé pour toute nouvelle installation
+~Intégré à Prometheus
+~Réservé aux traces
+####Le développement se poursuit dans Grafana Alloy.
+}
+
+// Module 3 — Cardinalité et métriques
+::Q11:: Lequel de ces labels est acceptable pour une métrique de requêtes ? {
+~user_email
+~client_ip
+~session_token
+=route avec un identifiant remplacé par un modèle (/activities/\{id\})
+####Un modèle de route a peu de valeurs possibles et ne contient aucune donnée personnelle.
+}
+
+::Q12:: Quelles sont les deux conséquences d'un label user_id sur une métrique ? {
+~Un gain de performance et une meilleure confidentialité
+=Une explosion du nombre de séries et une collecte individuelle non minimisée
+~Aucune conséquence
+~Une baisse de la rétention
+####Cardinalité et minimisation sont touchées simultanément.
+}
+
+::Q13:: Comment mesurer la durée des requêtes sans exposer d'individu ? {
+~Une série par utilisateur
+=Un histogramme par route sans label utilisateur
+~Un label contenant l'email
+~Aucune mesure possible
+####Un histogramme agrégé par route répond au besoin technique.
+}
+
+::Q14:: Pourquoi l'agrégation par tranche d'âge peut-elle rester risquée ? {
+~Elle est interdite
+~Elle augmente la cardinalité
+~Elle chiffre les données
+=Si un groupe contient très peu de personnes, il peut ré-identifier
+####Un groupe de taille 1 ou 2 désigne presque nommément quelqu'un.
+}
+
+::Q15:: Comment compter les échecs de connexion sans exposer les adresses IP ? {
+=Un compteur par statut (succès, échec), sans label d'adresse
+~Un label client_ip
+~Un label par utilisateur
+~Un log par échec nominatif
+####Un compteur global par statut suffit pour l'alerte de sécurité.
+}
+
+// Module 4 — Traces et OpenTelemetry
+::Q16:: Une trace distribuée représente \: {
+~Un fichier de configuration
+~Une alerte
+=Le parcours d'une requête à travers plusieurs services
+~Une règle réseau
+####Elle relie les spans d'une même requête.
+}
+
+::Q17:: Pourquoi le texte d'une requête SQL stocké en attribut de span est-il un risque ? {
+~Il est trop court
+~Il ralentit la base
+=Il peut contenir des valeurs littérales, donc des données personnelles
+~Il est chiffré
+####Les valeurs de la clause WHERE sont souvent des emails ou identifiants.
+}
+
+::Q18:: Quel est le rôle d'un processor du Collector OpenTelemetry ? {
+=Transformer ou retirer des attributs avant l'export
+~Stocker les traces
+~Authentifier les utilisateurs
+~Créer des certificats
+####Il intercepte les spans avant leur envoi au backend.
+}
+
+::Q19:: Pourquoi filtrer au niveau du Collector plutôt que dans chaque service ? {
+~C'est plus joli
+~Les services ne savent pas produire de traces
+~Le Collector est plus rapide
+=Cela s'applique de façon centralisée sans modifier le code de chaque service
+####Une règle unique couvre tous les services instrumentés.
+}
+
+::Q20:: Quel compromis accompagne la suppression d'attributs sensibles dans les traces ? {
+~Aucun
+=Une perte de détail pour le débogage, à mettre en balance avec la conformité
+~Une augmentation de la rétention
+~L'arrêt de Tempo
+####Moins de détail rend certains diagnostics plus difficiles \: le compromis est assumé.
+}
+
+::Q21:: Que signifie normaliser /activities/4821 en /activities/\{id\} dans une trace ? {
+~Chiffrer l'URL
+=Remplacer la valeur variable par un modèle de route sans donnée personnelle
+~Supprimer la trace
+~Doubler la cardinalité
+####On garde la forme de la route, pas l'identifiant.
+}
+
+// Module 5 — Minimisation et rétention
+::Q22:: Le principe de minimisation impose de \: {
+~Chiffrer toutes les données
+~Supprimer les sauvegardes
+~Anonymiser tous les comptes
+=Ne traiter que des données adéquates, pertinentes et limitées à la finalité
+####Article 5.1.c du RGPD.
+}
+
+::Q23:: Une durée de conservation proportionnée se fixe \: {
+=Par finalité
+~Par table
+~Par habitude
+~Par volume de stockage
+####Une même personne peut avoir des données à durées différentes selon la finalité.
+}
+
+::Q24:: Une donnée pseudonymisée reste une donnée personnelle tant que \: {
+~Elle est stockée en base
+~Elle est ancienne
+=La clé ou la table de correspondance existe
+~Elle est chiffrée
+####Avec la clé, la ré-identification est possible.
+}
+
+::Q25:: Pourquoi consigner chaque purge dans une table de preuve ? {
+~Pour ralentir la purge
+~Pour stocker les données supprimées
+=Pour démontrer la conformité et tracer ce qui a été supprimé
+~Par habitude
+####Le responsable de traitement doit pouvoir démontrer sa conformité.
+}
+
+::Q26:: Sur un bucket versionné, quelle précaution est nécessaire pour l'expiration ? {
+=Prévoir aussi l'expiration des versions non courantes
+~Aucune
+~Désactiver la règle
+~Supprimer le bucket
+####Sans cela, des copies anciennes subsistent.
+}
+
+::Q27:: Quelle mesure est à la fois la plus efficace et la moins coûteuse ? {
+~Chiffrer la base
+~Multiplier les sauvegardes
+~Ajouter un pare-feu
+=Ne pas collecter le champ inutile
+####Une donnée jamais collectée ne peut ni fuiter ni être conservée à tort.
+}
+
+// Module 6 — Segmentation réseau
+::Q28:: La segmentation réseau vise principalement à \: {
+~Accélérer les accès
+=Limiter le rayon d'impact d'une compromission
+~Remplacer l'authentification
+~Réduire les logs
+####Une compromission reste cantonnée à sa zone.
+}
+
+::Q29:: Quelle est la logique d'une bonne règle de filtrage ? {
+~Tout autoriser puis interdire au cas par cas
+=Tout interdire par défaut puis autoriser les flux nécessaires
+~N'autoriser que le port 80
+~Ne rien filtrer en interne
+####Le refus par défaut est la base ; la matrice des flux documente les exceptions.
+}
+
+::Q30:: Que fait l'option internal\: true sur un réseau Docker ? {
+~Elle chiffre le réseau
+~Elle publie tous les ports
+~Elle supprime les noms DNS
+=Elle coupe l'accès du réseau vers l'extérieur
+####Les conteneurs de ce réseau ne peuvent pas sortir.
+}
+
+::Q31:: Pourquoi éviter « flush ruleset » sur un hôte qui exécute Docker ? {
+=Parce qu'elle efface aussi les tables créées par Docker et casse la connectivité des conteneurs
+~Parce que la commande n'existe pas
+~Parce qu'elle chiffre les paquets
+~Parce qu'elle est trop lente
+####Docker gère ses propres tables de règles.
+}
+
+// Module 7 — IAM et moindre privilège
+::Q32:: Le contrôle d'accès par rôles (RBAC) consiste à \: {
+~Donner des droits à chaque personne individuellement
+~Supprimer les mots de passe
+=Attacher les droits à des rôles auxquels on affecte les personnes
+~Partager un compte commun
+####Les droits suivent le rôle, ce qui simplifie les revues.
+}
+
+::Q33:: Le principe du moindre privilège demande d'accorder \: {
+~Tous les droits aux administrateurs
+~Les droits les plus larges par défaut
+=Uniquement les droits nécessaires à la mission, pour la durée nécessaire
+~Aucun droit
+####Réduire les droits réduit l'impact d'un compte compromis.
+}
+
+::Q34:: Avec OpenID Connect, que n'obtient jamais l'application ? {
+=Le mot de passe de l'utilisateur
+~Le jeton d'identité
+~Les rôles
+~Le nom de l'utilisateur
+####L'authentification est déléguée au serveur d'identité.
+}
+
+::Q35:: Que fait l'option de mappage de rôles en mode strict dans Grafana ? {
+~Elle accorde un rôle par défaut à tous
+~Elle supprime les utilisateurs
+~Elle désactive Keycloak
+=Elle refuse la connexion si aucun rôle ne correspond
+####Un utilisateur sans rôle reconnu n'obtient aucun accès.
+}
+
+// Module 8 — Chiffrement et secrets
+::Q36:: Où doit se trouver la clé privée de l'autorité de certification interne ? {
+~Sur chaque serveur de service
+=Dans un emplacement protégé, hors des serveurs de service
+~Dans le dépôt Git
+~Dans un log
+####C'est le secret le plus sensible de la chaîne de confiance.
+}
+
+::Q37:: Que garantit le mode développement de Vault ? {
+~Une sécurité de production
+=Rien \: stockage en mémoire, non scellé, pour apprendre les commandes
+~Un chiffrement matériel
+~Une sauvegarde automatique
+####Il ne convient qu'au TP.
+}
+
+::Q38:: Quel est l'intérêt de POSTGRES_PASSWORD_FILE ? {
+~Accélérer la base
+~Chiffrer la base
+~Supprimer l'authentification
+=Éviter de mettre le mot de passe en clair dans la configuration
+####Le secret est lu dans un fichier monté, exclu du dépôt.
+}
+
+::Q39:: Le chiffrement au repos protège principalement contre \: {
+=Le vol ou la perte d'un support de stockage
+~Un utilisateur légitime malveillant
+~Une injection SQL
+~Une panne réseau
+####Il protège le support, pas l'accès logique.
+}
+
+::Q40:: Pourquoi planifier le renouvellement des certificats ? {
+~Pour changer de couleur
+~Parce que TLS l'interdit
+=Parce qu'un certificat expiré provoque une panne certaine
+~Pour économiser de l'espace
+####À l'échéance, les clients refusent la connexion.
+}
+
